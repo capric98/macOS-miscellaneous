@@ -1,5 +1,7 @@
 # Optional template. Keep private hosts and key paths outside this repository.
 Host *
+    # Prefer hybrid post-quantum key exchange, with OpenSSH defaults as fallback.
+    KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
     ServerAliveInterval 30
 
 Host github.com
