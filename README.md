@@ -30,7 +30,7 @@ bash setup.sh
 - 原样部署当前 `~/.vimrc`，安装固定提交的 vim-plug，并用 `vim -N` 关闭批处理时的 vi 兼容模式，再同步执行 `PlugInstall --sync`，随后检查两个插件的文件是否存在。
 - 安装 Karabiner 后，将两个规则文件放入 `~/.config/karabiner/assets/complex_modifications/`。不替换 `karabiner.json` 中已有的设备信息和已启用规则。
 
-脚本不会安装旧的 aria2 / Helix 配置。默认软件清单保留 `ffmpeg-full`，不含标准版 `ffmpeg`、Shottr、mpv 和 Flameshot。脚本不会卸载当前机器上的软件。
+脚本不会安装旧的 aria2 / Helix 配置。默认软件清单保留 `ffmpeg-full`，不含标准版 `ffmpeg`、Shottr、mpv 和 MacShot。脚本不会卸载当前机器上的软件。
 
 公共环境保存在 `~/.config/macos-setup/homebrew.sh`，路径清单保存在同目录的 `homebrew-paths`。安装时通过 `brew bundle list --formula` 和 `brew info --json=v2 --formula --installed` 筛选，支持别名和完整 tap 名称；不加入清单外的依赖、未安装的包或不存在的目录，也不使用 `brew link --force`。终端启动不扫描软件清单。修改 Brewfile 或安装状态后重跑安装脚本即可刷新；已安装核心依赖时可加 `--skip-packages`。
 
@@ -55,11 +55,11 @@ bash tools/sudo-watch-id.sh
 
 在本机终端运行 `sudo -k && sudo -v` 重新验证。收到手表通知时双击侧边按钮。要验证密码回退，再运行一次并取消手表验证，然后在终端输入 Mac 登录密码。停用时，从 `/etc/pam.d/sudo_local` 删除 `pam_watchid.so.2` 那一行即可。
 
-## 可选软件组：mpv + Flameshot
+## 可选软件组：mpv + MacShot
 
-`Brewfile.optional` 保存这一组可选软件及 mpv 主题、统计面板所需字体。普通安装会额外询问一次，默认 `[y/N]` 为跳过；只有输入 `y` 才会一起安装 mpv、Flameshot 并导入两者配置。`--yes` 只跳过默认清单确认，不替代可选组确认；非交互运行自动跳过可选组。可用 `--skip-optional` 完全跳过这一步。
+`Brewfile.optional` 保存这一组可选软件及 mpv 主题、统计面板所需字体。普通安装会额外询问一次，默认 `[y/N]` 为跳过。输入 `y` 后一起安装 mpv 和 MacShot，再处理各自的配置。`--yes` 只跳过默认清单确认。非交互运行自动跳过可选组，也可以显式传入 `--skip-optional`。
 
-以后需要时，先退出 mpv 和 Flameshot，再在完整仓库中运行：
+如果 mpv 正在运行，先退出，然后在完整仓库中运行：
 
 ```bash
 bash setup.sh --optional-only --dry-run  # 查看可选清单和导入操作
@@ -68,11 +68,13 @@ bash setup.sh --optional-only           # 只处理可选组，仍需输入 y
 
 这个入口要求已安装 `/opt/homebrew`，不执行 Bash、Vim、Karabiner 或登录 shell 配置。安装使用 `brew bundle install --no-upgrade`，不主动升级已安装项目。已手动放入 Applications、尚未由 Homebrew 管理的同名应用可能产生文件冲突，请先自行处理；脚本不会强制接管或删除它们。`--optional-only --skip-packages` 仍会询问，只为已安装的应用导入配置，不添加 tap、信任或安装软件。
 
-- Flameshot 使用官方 tap 的 `flameshot-org/flameshot/flameshot-org-flameshot`，保留当前工具栏、颜色、透明度、PNG、`Ctrl+Cmd+A`、`showHelp=false` 和 `startupLaunch=true`。源文件中的截图目录使用占位符，导入时替换为当前用户的 `~/Pictures/ScreenShots/` 并创建目录。
+- MacShot 使用 Homebrew 官方 `macshot` cask。模板 [`config/macshot/settings.json`](config/macshot/settings.json) 来自本机 MacShot 4.4.0 的导出，包含强调色、工具栏、`Ctrl+Cmd+A` 区域截图、WebP 格式和其他可迁移偏好。截图目录和屏幕录制权限需要在新机上配置。
 - mpv 沿用本机的 `capric98/mpv-app/mpv-app`，由个人维护的 tap 安装 mpv 项目发布的完整 `mpv.app`，不安装 Homebrew `mpv` formula。保存了当前 `mpv.conf`、`input.conf`、两个脚本选项文件、ModernZ v0.3.3 脚本及约 50 KiB 的主题专用图标字体。中文字体由 Homebrew 的 `font-source-han-sans-vf` 安装，ModernZ 与统计面板统一使用 `Source Han Sans SC VF Medium`；统计面板的等宽字体由 `font-fira-code-nerd-font` 提供。仓库不保存思源黑体二进制文件。保留 compact OSC、标题字号，以及无边框、硬件解码、`gpu-next` 和 high-quality 等播放设置。使用 `--skip-packages` 时，需要本机已有上述字体。
 - 保留的 mpv 快捷键包括：D / F（含大写）和中英文逗号／句号逐帧后退／前进，Enter 全屏，Space 暂停，上下键调整音量，Tab 切换统计面板。
 
-导入时逐个备份不同的现有文件，内容相同则跳过；保留 mpv 目录中其他文件。若已有其他 OSC 脚本，需自行禁用以免与 ModernZ 同时显示。当前实例运行时脚本会提示退出后重试。导入后手动打开应用；Flameshot 的屏幕录制权限及开机启动是否生效需在本机确认。Homebrew 7 以上仅在用户选择可选组后信任清单中的两个第三方 cask；应用首次启动的系统确认仍由 macOS 处理。
+mpv 导入时逐个备份不同的现有文件，内容相同则跳过，并保留其他文件。若已有其他 OSC 脚本，需自行禁用以免与 ModernZ 同时显示。Homebrew 7 以上仅在用户选择可选组后信任 `capric98/mpv-app/mpv-app`。
+
+首次启动 MacShot 前，脚本把模板转成 `~/Library/Preferences/com.sw33tlie.macshot.macshot.plist`。macOS 在创建 MacShot 的应用容器时会迁移这个文件，整个预置过程可在终端运行。发现已有容器或偏好文件时会跳过。已有用户如果希望用模板替换当前可迁移偏好，可在 **设置 → 通用 → 设置备份 → 导入设置…** 选用同一份 JSON。首次打开应用后，按 macOS 提示授予屏幕录制权限，并检查登录时启动是否已生效。
 
 ## 安装后完成几步
 
@@ -89,7 +91,7 @@ bash setup.sh --optional-only           # 只处理可选组，仍需输入 y
 
 Windows 风格的三个常用组合键按**键盘位置**使用左 Option（Alt）对应 Win 键，即 Mac 键盘左 Control 旁边的键。标准 PC 键盘上的实体 Win 键通常识别为 Command，两者的键码不同。
 
-Flameshot 快捷键：已删除旧的 `Shottr: Ctrl+Cmd+A -> Shift+Cmd+2` 规则；`Ctrl+A => Cmd+A (Select all)` 只允许额外的 Caps Lock，不匹配带 Command、Option 或 Shift 的组合，避免截走 `Ctrl+Cmd+A`。已有机器需复制这两个更新后的规则文件到 `~/.config/karabiner/assets/complex_modifications/`，在 **Complex Modifications** 中移除旧 Shottr 规则，并移除后重新添加 Ctrl+A 全选规则。替换仓库规则文件不会自动更新已启用规则，无需重跑整个安装脚本。
+MacShot 截图快捷键 `Ctrl+Cmd+A`：已删除旧的 `Shottr: Ctrl+Cmd+A -> Shift+Cmd+2` 规则。`Ctrl+A => Cmd+A (Select all)` 只允许额外的 Caps Lock，避免截走 `Ctrl+Cmd+A`。已有机器可以复制两个更新后的规则文件到 `~/.config/karabiner/assets/complex_modifications/`，在 **Complex Modifications** 中移除旧 Shottr 规则，再移除并重新添加 Ctrl+A 全选规则。Karabiner 在重新添加时才会加载更新后的规则。
 
 | 按键 | 功能 | `custom_shortcuts.json` 中的规则名称 |
 | --- | --- | --- |
@@ -161,7 +163,7 @@ bash setup.sh --review-packages
 bash setup.sh --yes --skip-packages  # 已有 Homebrew 及核心工具时只配置
 bash setup.sh --no-change-shell
 bash setup.sh --no-sudo-touch-id
-bash setup.sh --optional-only          # 以后单独选择安装 mpv + Flameshot
+bash setup.sh --optional-only          # 以后单独选择安装 mpv + MacShot
 bash setup.sh --skip-optional          # 不询问可选组
 bash setup.sh --help
 ```
@@ -171,7 +173,7 @@ bash setup.sh --help
 ```text
 setup.sh                     单一安装入口
 Brewfile                     可人工审核的软件清单
-Brewfile.optional            单独确认的 mpv + Flameshot 和字体清单
+Brewfile.optional            单独确认的 mpv + MacShot 和字体清单
 config/
   bash/                      Bash 启动文件和 blerc
   shell/                     Bash / zsh 公共 Homebrew 环境
@@ -179,7 +181,7 @@ config/
   karabiner/complex_modifications/
   dircolors-solarized/        当前 ANSI Light 文件及上游许可证
   iterm2/                    Solarized Light 动态配置及上游许可证
-  flameshot/                 当前截图配置，截图目录在导入时替换
+  macshot/                   当前 MacShot 可移植偏好模板
   mpv/                       播放设置、快捷键、ModernZ OSC、图标字体及许可证
 templates/                   无个人身份的 Git、SSH 示例
 docs/homebrew-review.md       清单来源和审核重点

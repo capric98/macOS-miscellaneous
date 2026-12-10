@@ -13,7 +13,7 @@ SUDO_TOUCH_ID=1
 INSTALL_PACKAGES=1
 OPTIONAL_ONLY=0
 SKIP_OPTIONAL=0
-FLAMESHOT_CASK=flameshot-org/flameshot/flameshot-org-flameshot
+MACSHOT_BUNDLE_ID=com.sw33tlie.macshot.macshot
 MPV_CASK=capric98/mpv-app/mpv-app
 BACKUP_DIR=
 WORK_DIR=
@@ -39,7 +39,7 @@ usage() {
   --skip-packages       跳过 Homebrew 软件安装，仍检查配置需要的工具
   --no-change-shell     不修改默认登录 shell，也不写 /etc/shells
   --no-sudo-touch-id    跳过 sudo Touch ID 检查和配置
-  --optional-only       仅询问是否安装 mpv + Flameshot 并导入配置
+  --optional-only       仅询问是否安装 mpv + MacShot 并配置
   --skip-optional       跳过可选软件组的询问和配置
   -h, --help            显示帮助
 USAGE
@@ -97,18 +97,16 @@ show_plan() {
 }
 
 show_optional_plan() {
-    log '可选软件组：mpv + Flameshot（单独询问，默认跳过；--yes 不代替确认）：'
+    log '可选软件组：mpv + MacShot（单独询问，默认跳过；--yes 不代替确认）：'
     cat "$OPTIONAL_BREWFILE"
     if (( INSTALL_PACKAGES )); then
-        printf '%s\n' '  确认后添加上述 tap、信任其中两个 cask，再按可选清单安装；不主动升级'
+        printf '%s\n' '  确认后添加 mpv tap、按需信任其 cask，再按可选清单安装；不主动升级'
     else
         printf '%s\n' '  --skip-packages：仅为已安装的应用导入配置，不安装软件或添加 tap'
     fi
     printf '%s\n' \
-        '  先退出 mpv 和 Flameshot；不同的现有配置会先备份' \
-        '  mpv：导入播放配置、快捷键、ModernZ 主题和图标字体；中文字体由 Homebrew 安装' \
-        '  Flameshot：保留 Ctrl+Cmd+A、showHelp=false、startupLaunch=true 和工具栏设置' \
-        '  截图目录使用当前用户的 ~/Pictures/ScreenShots/'
+        '  mpv：先退出应用，再导入播放配置、快捷键、ModernZ 主题和图标字体；不同的现有配置会先备份' \
+        '  MacShot：仅在首次启动前预置快捷键、强调色及其他偏好；已有容器或偏好时跳过'
 }
 
 confirm_packages() {
@@ -321,17 +319,16 @@ install_configs() {
 confirm_optional() {
     [[ -t 0 ]] || { log '非交互运行：跳过可选软件组；需要时运行 bash setup.sh --optional-only。'; return 1; }
     local answer
-    read -r -p '安装可选软件组 mpv + Flameshot 并导入两者配置？[y/N] ' answer || return 1
+    read -r -p '安装并配置可选软件组 mpv + MacShot？[y/N] ' answer || return 1
     case $answer in
         y|Y|yes|YES) return 0 ;;
         *) log '已跳过可选软件组。'; return 1 ;;
     esac
 }
 
-flameshot_installed() {
-    [[ -x /Applications/Flameshot.app/Contents/MacOS/flameshot ||
-       -x $HOME/Applications/Flameshot.app/Contents/MacOS/flameshot ]] ||
-        command -v flameshot >/dev/null 2>&1
+macshot_installed() {
+    [[ -x /Applications/macshot.app/Contents/MacOS/macshot ||
+       -x $HOME/Applications/macshot.app/Contents/MacOS/macshot ]]
 }
 
 mpv_installed() {
@@ -343,36 +340,32 @@ mpv_installed() {
 setup_optional() {
     (( ! SKIP_OPTIONAL )) || return 0
     confirm_optional || return 0
-    local app
-    for app in flameshot mpv; do
-        if pgrep -ix -u "$(id -u)" "$app" >/dev/null; then
-            die "请先退出 ${app}，再运行 bash setup.sh --optional-only，以免应用覆盖配置。"
-        fi
-    done
+    if pgrep -ix -u "$(id -u)" mpv >/dev/null; then
+        die '请先退出 mpv，再运行 bash setup.sh --optional-only，以免应用覆盖配置。'
+    fi
     if (( INSTALL_PACKAGES )); then
         find_brew || die '未找到 Homebrew；请先安装 Homebrew，再运行 bash setup.sh --optional-only。'
-        log '安装可选软件组 mpv + Flameshot'
-        "$BREW_BIN" tap flameshot-org/flameshot
+        log '安装可选软件组 mpv + MacShot'
         "$BREW_BIN" tap capric98/mpv-app
         # Homebrew 7+ requires explicit trust for third-party casks.
         if "$BREW_BIN" help trust >/dev/null 2>&1; then
-            "$BREW_BIN" trust --cask "$FLAMESHOT_CASK" "$MPV_CASK"
+            "$BREW_BIN" trust --cask "$MPV_CASK"
         fi
         HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_BUNDLE_NO_UPGRADE=1 \
             "$BREW_BIN" bundle install --no-upgrade --file "$OPTIONAL_BREWFILE"
         # Bundle must finish before either application's configuration is changed.
         install_mpv_config
-        install_flameshot_config
+        install_macshot_config
     else
         if mpv_installed; then
             install_mpv_config
         else
             log '未安装 mpv；--skip-packages 下跳过其配置。'
         fi
-        if flameshot_installed; then
-            install_flameshot_config
+        if macshot_installed; then
+            install_macshot_config
         else
-            log '未安装 Flameshot；--skip-packages 下跳过其配置。'
+            log '未安装 MacShot；--skip-packages 下跳过其配置。'
         fi
     fi
 }
@@ -386,22 +379,49 @@ install_mpv_config() {
     log 'mpv 配置和 ModernZ 主题已导入，重新打开 mpv 后生效。'
 }
 
-install_flameshot_config() {
-    local screenshots="$HOME/Pictures/ScreenShots" ini_path line
-    # Quote the QSettings string so spaces, commas and semicolons stay literal.
-    ini_path=${screenshots//\\/\\\\}
-    ini_path=${ini_path//\"/\\\"}
-    while IFS= read -r line || [[ -n $line ]]; do
-        if [[ $line == 'savePath=__SCREENSHOT_DIR__' ]]; then
-            printf 'savePath="%s/"\n' "$ini_path"
-        else
-            printf '%s\n' "$line"
-        fi
-    done < "$ROOT_DIR/config/flameshot/flameshot.ini" > "$WORK_DIR/flameshot.ini"
-    mkdir -p "$screenshots"
-    install_file "$WORK_DIR/flameshot.ini" "$HOME/.config/flameshot/flameshot.ini"
-    log 'Flameshot 配置已导入。请手动打开应用，并按 macOS 提示授予屏幕录制权限。'
+macshot_has_preferences() {
+    local container="$HOME/Library/Containers/$MACSHOT_BUNDLE_ID"
+    local plist="$HOME/Library/Preferences/$MACSHOT_BUNDLE_ID.plist"
+    [[ -e $container || -L $container || -e $plist || -L $plist ]]
 }
+
+install_macshot_config() (
+    if macshot_has_preferences; then
+        log '已有 MacShot 容器或偏好文件，跳过预置。'
+        return 0
+    fi
+
+    local template="$ROOT_DIR/config/macshot/settings.json"
+    local preferences="$HOME/Library/Preferences" temporary keys key encoded
+    [[ $(plutil -extract type raw -expect string "$template") == macshot-settings &&
+       $(plutil -extract schemaVersion raw -expect integer "$template") == 1 ]] || \
+        die 'MacShot 模板格式不受支持。'
+    keys=$(plutil -extract settings raw -expect dictionary "$template")
+
+    mkdir -p "$preferences"
+    temporary=$(mktemp "$preferences/.macos-setup-macshot.XXXXXX")
+    trap 'rm -f -- "$temporary"' EXIT
+    plutil -extract settings xml1 -expect dictionary -o "$temporary" "$template"
+    # The export wraps top-level binary settings such as archived NSColor in base64 objects.
+    while IFS= read -r key; do
+        if encoded=$(plutil -extract "$key.__macshotData__" raw -expect string "$temporary" 2>/dev/null); then
+            plutil -replace "$key" -data "$encoded" "$temporary"
+        fi
+    done <<< "$keys"
+    chmod 600 "$temporary"
+
+    # macOS migrates this preference file to the app container on first launch.
+    # Publish the complete plist without replacing an existing file.
+    if macshot_has_preferences; then
+        log '已有 MacShot 容器或偏好文件，跳过预置。'
+    elif /bin/link "$temporary" "$preferences/$MACSHOT_BUNDLE_ID.plist" 2>/dev/null; then
+        log '已预置 MacShot 偏好，首次启动时由 macOS 导入。'
+    elif macshot_has_preferences; then
+        log '已有 MacShot 容器或偏好文件，跳过预置。'
+    else
+        die '无法写入 MacShot 的首次启动偏好文件。'
+    fi
+)
 
 install_vim_plugins() {
     log '安装 Vim 插件'

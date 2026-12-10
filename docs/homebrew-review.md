@@ -1,6 +1,6 @@
 # Homebrew 安装清单审核
 
-清单保存在根目录 `Brewfile`，根据 2026-10-24 本机的 Homebrew 安装记录整理，并已按使用者审核结果移除标准版 `ffmpeg`、Flameshot 和 Shottr。最终保留 12 个 formula、17 个 cask。脚本不会重新导出并覆盖审核决定。
+清单保存在根目录 `Brewfile`，根据 2026-10-24 本机的 Homebrew 安装记录整理，并已按使用者审核结果移除标准版 `ffmpeg` 和 Shottr。最终保留 12 个 formula、17 个 cask。脚本不会重新导出并覆盖审核决定。
 
 Formula 候选使用 `brew list --formula --installed-on-request`，原始共 13 项。没有使用单独的 `brew leaves`：例如 Bash、Python 虽然被其他软件依赖，也有手动安装标记，应当保留。其他纯依赖交给 Homebrew 自动解析。
 
@@ -32,12 +32,12 @@ Formula 候选使用 `brew list --formula --installed-on-request`，原始共 13
 已确认的选择：
 
 1. 只安装 `ffmpeg-full`，不安装标准版 `ffmpeg`；不使用强制链接，直接配置 PATH。
-2. 默认清单不安装 Flameshot、mpv 和 Shottr。2026-11-07 起将 mpv + Flameshot 及相关字体保存到 `Brewfile.optional`；单独询问、默认跳过，选择后一起安装并导入配置。
+2. mpv、MacShot 和相关字体在 `Brewfile.optional`。安装时单独询问，默认跳过。
 3. `claude-code@latest` 保留当前安装的通道名。
 
 PATH 不再写死 `ffmpeg-full`：安装时由 Homebrew 解析 `Brewfile`，结合已安装 formula 的 `keg_only` 元数据筛选实际存在的 `opt/<formula>/bin` / `sbin`，生成 Bash / zsh 共用清单。顺序与 Brewfile 一致；只处理清单中已安装的 keg-only 项目，不暴露清单外的依赖。受管理路径在加载时去重、提前，已卸载的目录会跳过；修改清单或安装状态后重跑脚本刷新。元数据接口见 [Homebrew Querying brew](https://docs.brew.sh/Querying-Brew)，清单解析接口见 [brew bundle list](https://docs.brew.sh/Manpage#brew-bundle-list)。
 
-默认清单没有第三方 tap。可选组沿用本机完整 cask token：`flameshot-org/flameshot/flameshot-org-flameshot` 和 `capric98/mpv-app/mpv-app`，分别使用 Flameshot 官方 tap 和个人维护的 mpv app tap。选择可选组才会添加这两个 tap，并在 Homebrew 7 以上信任这两个 cask。mpv 使用完整应用包，不引入依赖标准版 `ffmpeg` 的 Homebrew `mpv` formula；附带思源黑体可变字体和 FiraCode Nerd Font，供当前统计面板使用。脚本不会卸载当前机器已有的软件或 tap。
+MacShot 使用 Homebrew 官方的 `macshot` cask。可选组唯一的第三方 cask 是 `capric98/mpv-app/mpv-app`，选择可选组后才会添加对应 tap，并在 Homebrew 7 以上信任该 cask。mpv 使用完整应用包。可选组同时安装思源黑体可变字体和 FiraCode Nerd Font，供当前统计面板使用。
 
 审核命令：
 

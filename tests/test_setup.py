@@ -1,4 +1,5 @@
 """Installer checks use temporary homes; package/network/system writes are mocked."""
+import base64
 import hashlib
 import io
 import json
@@ -13,6 +14,8 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+MACSHOT_DOMAIN = "com.sw33tlie.macshot.macshot"
+MACSHOT_PREFERENCES = Path("Library/Preferences") / (MACSHOT_DOMAIN + ".plist")
 
 
 class SetupTests(unittest.TestCase):
@@ -527,7 +530,7 @@ main --yes --no-change-shell
         self.assertEqual((self.home / ".config/macos-setup/homebrew-paths").read_text(),
                          str(self.base / "brew/opt/ffmpeg-full/bin") + "\n")
         self.assertFalse((self.home / ".config/mpv").exists())
-        self.assertFalse((self.home / ".config/flameshot").exists())
+        self.assertFalse((self.home / MACSHOT_PREFERENCES).exists())
 
     def optional_install_script(self):
         script = self.prepare_fake_install().replace(
@@ -548,24 +551,28 @@ main --yes --no-change-shell
                 self.assertEqual((mpv / source.relative_to(ROOT / "config/mpv")).read_bytes(),
                                  source.read_bytes())
         self.assertEqual(private.read_text(), "-- user script\n")
-        flameshot = self.home / ".config/flameshot/flameshot.ini"
-        config = flameshot.read_text()
-        self.assertIn('savePath="' + str(self.home) + '/Pictures/ScreenShots/"', config)
-        self.assertIn("showHelp=false", config)
-        self.assertIn("TAKE_SCREENSHOT=Meta+Ctrl+A", config)
-        self.assertNotIn("__SCREENSHOT_DIR__", config)
-        self.assertTrue((self.home / "Pictures/ScreenShots").is_dir())
+        macshot = self.home / MACSHOT_PREFERENCES
+        settings = json.loads((ROOT / "config/macshot/settings.json").read_text())["settings"]
+        expected = {
+            key: base64.b64decode(value["__macshotData__"], validate=True)
+            if isinstance(value, dict) and "__macshotData__" in value else value
+            for key, value in settings.items()
+        }
+        self.assertEqual(plistlib.loads(macshot.read_bytes()), expected)
+        self.assertNotIn("screenRecordingGrantedBefore", expected)
+        self.assertFalse((self.home / "Library/Containers" / MACSHOT_DOMAIN).exists())
         backups = list(self.home.glob(".local/state/macos-setup/backups/*"))
         self.assertEqual(len(backups), 1)
         self.assertEqual((backups[0] / ".config/mpv/input.conf").read_text(), "old bindings\n")
-        modified = flameshot.stat().st_mtime_ns
+        macshot.write_bytes(plistlib.dumps({"imageFormat": "png"}))
+        modified = macshot.stat().st_mtime_ns
         self.shell(script, answer="yes\n")
-        self.assertEqual(flameshot.stat().st_mtime_ns, modified)
+        self.assertEqual(macshot.stat().st_mtime_ns, modified)
+        self.assertEqual(plistlib.loads(macshot.read_bytes()), {"imageFormat": "png"})
         self.assertEqual(list(self.home.glob(".local/state/macos-setup/backups/*")), backups)
         calls = (self.base / "calls").read_text()
         self.assertIn("tap capric98/mpv-app", calls)
-        self.assertIn("tap flameshot-org/flameshot", calls)
-        self.assertIn("trust --cask flameshot-org/flameshot/flameshot-org-flameshot capric98/mpv-app/mpv-app", calls)
+        self.assertIn("trust --cask capric98/mpv-app/mpv-app", calls.splitlines())
         self.assertIn("bundle install --no-upgrade --file " + str(ROOT / "Brewfile.optional"), calls)
         self.assertFalse((self.home / ".bashrc").exists())
 
@@ -574,6 +581,7 @@ main --yes --no-change-shell
         self.env["FAIL_BUNDLE"] = "1"
         self.shell(script, answer="y\n", success=False)
         self.assertFalse((self.home / ".config").exists())
+        self.assertFalse((self.home / MACSHOT_PREFERENCES).exists())
 
     def test_optional_running_app_stops_before_install(self):
         self.shell("""
@@ -589,12 +597,26 @@ main --optional-only
 preflight() { :; }
 pgrep() { return 1; }
 mpv_installed() { return 0; }
-flameshot_installed() { return 1; }
+macshot_installed() { return 1; }
 find_brew() { exit 91; }
 main --optional-only --skip-packages
 """, answer="y\n")
         self.assertTrue((self.home / ".config/mpv/scripts/modernz.lua").exists())
-        self.assertFalse((self.home / ".config/flameshot").exists())
+        self.assertFalse((self.home / MACSHOT_PREFERENCES).exists())
+
+    def test_optional_macshot_preserves_existing_container(self):
+        container = self.home / "Library/Containers" / MACSHOT_DOMAIN
+        container.mkdir(parents=True)
+        result = self.shell("""
+preflight() { :; }
+pgrep() { return 1; }
+mpv_installed() { return 1; }
+macshot_installed() { return 0; }
+main --optional-only --skip-packages
+""", answer="y\n")
+        self.assertIn("已有 MacShot 容器或偏好文件", result.stdout)
+        self.assertEqual(list(container.iterdir()), [])
+        self.assertFalse((self.home / MACSHOT_PREFERENCES).exists())
 
     def test_package_failure_stops_before_config_is_replaced(self):
         script = self.prepare_fake_install()

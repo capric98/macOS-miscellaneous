@@ -1,0 +1,80 @@
+{
+  "appVersion": "4.4.0",
+  "exportedAt": "2026-12-10T02:02:34Z",
+  "schemaVersion": 1,
+  "settings": {
+    "censorMode": 1,
+    "clipboardIncludesImageFormat": false,
+    "customColors": [
+      "E62100",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "disableSelectionOutsideShadow": false,
+    "enabledActions": [
+      1002,
+      1003,
+      1005,
+      1006,
+      1007,
+      1009,
+      1010,
+      1011
+    ],
+    "enabledTools": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      15,
+      16,
+      17
+    ],
+    "filenameTemplate": "{date}_{window}_{random}",
+    "hideCaptureInstructions": true,
+    "hideMenuBarIcon": false,
+    "highlightDimOpacity": 0.1,
+    "hotkeyDisabled_8": true,
+    "hotkeyKeyCode": 0,
+    "hotkeyModifiers": 4352,
+    "hotkeyRecordKeyCode": 15,
+    "hotkeyRecordModifiers": 4352,
+    "hotkeyScrollCaptureKeyCode": 0,
+    "hotkeyScrollCaptureModifiers": 4864,
+    "imageFormat": "webp",
+    "imageQuality": 1,
+    "lastUsedColor": {
+      "__macshotData__": "YnBsaXN0MDDUAQIDBAUGBwpYJHZlcnNpb25ZJGFyY2hpdmVyVCR0b3BYJG9iamVjdHMSAAGGoF8QD05TS2V5ZWRBcmNoaXZlctEICVRyb290gAGjCwwTVSRudWxs0w0ODxARElVOU1JHQlxOU0NvbG9yU3BhY2VWJGNsYXNzTxAQMC44Njc4MTYwOTIgMCAwABABgALSFBUWF1okY2xhc3NuYW1lWCRjbGFzc2VzV05TQ29sb3KiFhhYTlNPYmplY3QIERokKTI3SUxRU1ddZGp3fpGTlZqlrra5AAAAAAAAAQEAAAAAAAAAGQAAAAAAAAAAAAAAAAAAAMI="
+    },
+    "lastUsedTool": 0,
+    "launchAtLogin": true,
+    "measureInPoints": true,
+    "ocrAction": 0,
+    "pencilPressureEnabled": false,
+    "pencilSmoothMode": 1,
+    "playCopySound": false,
+    "snapGuidesEnabled": true,
+    "statusBarIconMode": "symbol",
+    "statusBarIconSymbolName": "crop",
+    "toolbarAccentColor": {
+      "__macshotData__": "YnBsaXN0MDDUAQIDBAUGBwpYJHZlcnNpb25ZJGFyY2hpdmVyVCR0b3BYJG9iamVjdHMSAAGGoF8QD05TS2V5ZWRBcmNoaXZlctEICVRyb290gAGmCwwZHyAnVSRudWxs1g0ODxAREhMUFRYXGFYkY2xhc3NcTlNDb21wb25lbnRzVU5TUkdCXE5TQ29sb3JTcGFjZV8QEk5TQ3VzdG9tQ29sb3JTcGFjZV8QEE5TTGluZWFyRXhwb3N1cmWABU8QJzAuMzEzMDQ2MzY2NCAwLjcwNzU4MDU1MTEgMC44NTI3NDA3MDUgMU8QJjAuMDU4OTAxNDY2NDMgMC42NjE4Njk4ODM1IDAuODM3MjQxNTkAEAGAAkEw0xoNGxwdHlVOU0lDQ1lOU1NwYWNlSUSAA4AEEAxPEQIYAAACGGFwcGwEAAAAbW50clJHQiBYWVogB+YAAQABAAAAAAAAYWNzcEFQUEwAAAAAQVBQTAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y1hcHBsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKZGVzYwAAAPwAAAAwY3BydAAAASwAAABQd3RwdAAAAXwAAAAUclhZWgAAAZAAAAAUZ1hZWgAAAaQAAAAUYlhZWgAAAbgAAAAUclRSQwAAAcwAAAAgY2hhZAAAAewAAAAsYlRSQwAAAcwAAAAgZ1RSQwAAAcwAAAAgbWx1YwAAAAAAAAABAAAADGVuVVMAAAAUAAAAHABEAGkAcwBwAGwAYQB5ACAAUAAzbWx1YwAAAAAAAAABAAAADGVuVVMAAAA0AAAAHABDAG8AcAB5AHIAaQBnAGgAdAAgAEEAcABwAGwAZQAgAEkAbgBjAC4ALAAgADIAMAAyADJYWVogAAAAAAAA9tUAAQAAAADTLFhZWiAAAAAAAACD3wAAPb////+7WFlaIAAAAAAAAEq/AACxNwAACrlYWVogAAAAAAAAKDgAABELAADIuXBhcmEAAAAAAAMAAAACZmYAAPKnAAANWQAAE9AAAApbc2YzMgAAAAAAAQxCAAAF3v//8yYAAAeTAAD9kP//+6L///2jAAAD3AAAwG7SISIjJFokY2xhc3NuYW1lWCRjbGFzc2VzXE5TQ29sb3JTcGFjZaIlJlxOU0NvbG9yU3BhY2VYTlNPYmplY3TSISIoKVdOU0NvbG9yoigmAAgAEQAaACQAKQAyADcASQBMAFEAUwBaAGAAbQB0AIEAhwCUAKkAvAC+AOgBEQETARUBFwEeASQBLgEwATIBNANQA1UDYANpA3YDeQOGA48DlAOcAAAAAAAAAgEAAAAAAAAAKgAAAAAAAAAAAAAAAAAAA58="
+    },
+    "translationProvider": "apple",
+    "videoEditorLook": {
+      "__macshotData__": "eyJ6b29tIjp7ImZvbGxvd0RlYWRab25lIjowLjQ1LCJjb25uZWN0Wm9vbXMiOnRydWUsImRlZmF1bHRMZXZlbCI6MS44LCJ0cmFuc2l0aW9uIjoic21vb3RoIiwibW90aW9uQmx1ciI6MC41fSwiY2FwdGlvbnMiOnsiZm9udFNpemUiOjQ0LCJtYXhXb3JkcyI6NywicG9zaXRpb24iOiJib3R0b21DZW50ZXIiLCJzaG93Ijp0cnVlLCJiYWNrZ3JvdW5kIjp0cnVlfSwiY2FtZXJhIjp7InNoYXBlIjoiY2lyY2xlIiwicG9zaXRpb24iOiJib3R0b21SaWdodCIsInNocmlua09uWm9vbSI6dHJ1ZSwic2hvdyI6dHJ1ZSwibWlycm9yIjp0cnVlLCJmb2xsb3dzUmVjb3JkaW5nIjpmYWxzZSwic2l6ZSI6MC4yNCwic2hhZG93Ijp0cnVlfSwiZnJhbWUiOnsicGFkZGluZyI6MC4wOCwiYm9yZGVyIjpmYWxzZSwiYXNwZWN0IjoiYXV0byIsImNvcm5lclJhZGl1cyI6MTQsImVuYWJsZWQiOmZhbHNlLCJiYWNrZ3JvdW5kIjp7ImtpbmQiOiJncmFkaWVudCIsImdyYWRpZW50SUQiOiJtZXNoLTAiLCJjb2xvciI6eyJiIjowLjEzLCJyIjowLjExLCJhIjoxLCJnIjowLjExfSwiYmx1ciI6MH0sInNoYWRvdyI6MC42fSwiY3Vyc29yIjp7Imxvb3BUb1N0YXJ0IjpmYWxzZSwiYXBwZWFyYW5jZSI6InN5c3RlbSIsImhpZGVXaGVuSWRsZSI6ZmFsc2UsIm1vdGlvbkJsdXIiOjAuMzUsInNob3ciOnRydWUsImhpZGVXaGlsZVR5cGluZyI6ZmFsc2UsImlkbGVEZWxheSI6MiwiY2xpY2tDb2xvciI6eyJnIjoxLCJiIjoxLCJyIjoxLCJhIjowLjl9LCJzaXplIjoxLjQsInNtb290aGluZyI6MC41LCJjbGlja0VmZmVjdCI6InJpcHBsZSIsInByZXNzQm91bmNlIjp0cnVlLCJzd2F5IjowfSwia2V5c3Ryb2tlcyI6eyJsaWdodEFwcGVhcmFuY2UiOmZhbHNlLCJzaXplIjoxLCJwb3NpdGlvbiI6ImJvdHRvbUNlbnRlciIsInNob3ciOnRydWUsInNob3J0Y3V0c09ubHkiOmZhbHNlfX0="
+    }
+  },
+  "type": "macshot-settings"
+}
