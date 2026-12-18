@@ -49,6 +49,8 @@
     "hotkeyDisabled_8": true,
     "hotkeyKeyCode": 0,
     "hotkeyModifiers": 4352,
+    "hotkeyOCRKeyCode": 17,
+    "hotkeyOCRModifiers": 4352,
     "hotkeyRecordKeyCode": 15,
     "hotkeyRecordModifiers": 4352,
     "hotkeyScrollCaptureKeyCode": 0,

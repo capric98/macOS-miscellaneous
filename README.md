@@ -68,7 +68,7 @@ bash setup.sh --optional-only           # 只处理可选组，仍需输入 y
 
 这个入口要求已安装 `/opt/homebrew`，不执行 Bash、Vim、Karabiner 或登录 shell 配置。安装使用 `brew bundle install --no-upgrade`，不主动升级已安装项目。已手动放入 Applications、尚未由 Homebrew 管理的同名应用可能产生文件冲突，请先自行处理；脚本不会强制接管或删除它们。`--optional-only --skip-packages` 仍会询问，只为已安装的应用导入配置，不添加 tap、信任或安装软件。
 
-- MacShot 使用 Homebrew 官方 `macshot` cask。模板 [`config/macshot/settings.json`](config/macshot/settings.json) 来自本机 MacShot 4.4.0 的导出，包含强调色、工具栏、`Ctrl+Cmd+A` 区域截图、WebP 格式和其他可迁移偏好。截图目录和屏幕录制权限需要在新机上配置。
+- MacShot 使用 Homebrew 官方 `macshot` cask。模板 [`config/macshot/settings.json`](config/macshot/settings.json) 基于本机 MacShot 4.4.0 的导出，包含强调色、工具栏、`Ctrl+Cmd+A` 区域截图、WebP 格式和其他可迁移偏好。OCR 与二维码捕获使用 `Ctrl+Cmd+T`，避免占用 Chrome 恢复标签页的 `Cmd+Shift+T`。截图目录和屏幕录制权限需要在新机上配置。
 - mpv 沿用本机的 `capric98/mpv-app/mpv-app`，由个人维护的 tap 安装 mpv 项目发布的完整 `mpv.app`，不安装 Homebrew `mpv` formula。保存了当前 `mpv.conf`、`input.conf`、两个脚本选项文件、ModernZ v0.3.3 脚本及约 50 KiB 的主题专用图标字体。中文字体由 Homebrew 的 `font-source-han-sans-vf` 安装，ModernZ 与统计面板统一使用 `Source Han Sans SC VF Medium`；统计面板的等宽字体由 `font-fira-code-nerd-font` 提供。仓库不保存思源黑体二进制文件。保留 compact OSC、标题字号，以及无边框、硬件解码、`gpu-next` 和 high-quality 等播放设置。使用 `--skip-packages` 时，需要本机已有上述字体。
 - 保留的 mpv 快捷键包括：D / F（含大写）和中英文逗号／句号逐帧后退／前进，Enter 全屏，Space 暂停，上下键调整音量，Tab 切换统计面板。
 

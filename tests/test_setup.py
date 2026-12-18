@@ -558,7 +558,12 @@ main --yes --no-change-shell
             if isinstance(value, dict) and "__macshotData__" in value else value
             for key, value in settings.items()
         }
-        self.assertEqual(plistlib.loads(macshot.read_bytes()), expected)
+        installed = plistlib.loads(macshot.read_bytes())
+        self.assertEqual(installed, expected)
+        # Keep Chrome's Cmd+Shift+T free by binding MacShot OCR to Ctrl+Cmd+T.
+        self.assertEqual(installed["hotkeyOCRKeyCode"], 0x11)  # kVK_ANSI_T
+        self.assertEqual(installed["hotkeyOCRModifiers"], (1 << 12) | (1 << 8))
+        self.assertFalse(installed.get("hotkeyDisabled_6", False))
         self.assertNotIn("screenRecordingGrantedBefore", expected)
         self.assertFalse((self.home / "Library/Containers" / MACSHOT_DOMAIN).exists())
         backups = list(self.home.glob(".local/state/macos-setup/backups/*"))
